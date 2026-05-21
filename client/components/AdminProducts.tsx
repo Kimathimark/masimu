@@ -61,6 +61,7 @@ function ProductRow({ product, onChange, onDelete, allProductsForLookup }: { pro
             <span className="font-display text-xs font-black text-primary">KES {product.price.toLocaleString()}</span>
             {pct !== null && <span className="text-[10px] bg-red-500/15 text-red-400 px-1.5 py-0.5 rounded-full font-bold">-{pct}%</span>}
             {product.preorder && <span className="text-[10px] bg-purple-500/15 text-purple-400 px-1.5 py-0.5 rounded-full font-bold">PRE-ORDER</span>}
+            {product.condition === "ex-used" && <span className="text-[10px] bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded-full font-bold">♻ {product.conditionGrade ? `Grade ${product.conditionGrade}` : "EX-USED"}</span>}
           </div>
         </div>
         <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${product.inStock ? "bg-green-500/15 text-green-400" : "bg-orange-500/15 text-orange-400"}`}>
@@ -129,7 +130,7 @@ function ProductRow({ product, onChange, onDelete, allProductsForLookup }: { pro
             </Field>
 
             {/* Checkboxes */}
-            <div className="col-span-2 flex gap-6">
+            <div className="col-span-2 flex gap-6 flex-wrap">
               {[
                 { label: "In Stock", key: "inStock", val: product.inStock },
                 { label: "Pre-Order Item", key: "preorder", val: product.preorder },
@@ -142,6 +143,33 @@ function ProductRow({ product, onChange, onDelete, allProductsForLookup }: { pro
                   <span className="text-white/70">{label}</span>
                 </label>
               ))}
+            </div>
+
+            {/* Ex-Used Condition */}
+            <div className="col-span-2 space-y-3 p-3 rounded-xl bg-amber-500/5 border border-amber-500/15">
+              <label className="flex items-center gap-2.5 text-sm cursor-pointer select-none">
+                <div onClick={() => set("condition", product.condition === "ex-used" ? undefined : "ex-used")}
+                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all cursor-pointer ${product.condition === "ex-used" ? "bg-amber-500 border-amber-500" : "border-white/20 bg-white/5"}`}>
+                  {product.condition === "ex-used" && <svg className="w-3 h-3 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                </div>
+                <span className="text-amber-400 font-semibold">♻ Ex-Used / Refurbished</span>
+              </label>
+              {product.condition === "ex-used" && (
+                <>
+                  <Field label="Condition Grade">
+                    <select value={product.conditionGrade ?? ""} onChange={e => set("conditionGrade", e.target.value || undefined)}
+                      className="w-full h-9 bg-white/5 border border-white/10 rounded-xl px-3 text-sm outline-none focus:border-primary/50 transition-all text-white">
+                      <option value="" className="bg-[#111118]">No grade</option>
+                      <option value="A" className="bg-[#111118]">Grade A — Like New</option>
+                      <option value="B" className="bg-[#111118]">Grade B — Good</option>
+                      <option value="C" className="bg-[#111118]">Grade C — Fair</option>
+                    </select>
+                  </Field>
+                  <Field label="Condition Notes (optional)">
+                    <input value={product.conditionNotes ?? ""} placeholder="e.g. Light scratches on back" onChange={e => set("conditionNotes", e.target.value || undefined)} className={inp} />
+                  </Field>
+                </>
+              )}
             </div>
 
             {/* Description */}
@@ -175,6 +203,100 @@ function ProductRow({ product, onChange, onDelete, allProductsForLookup }: { pro
                 />
               ))}
               {!(product.images?.length) && <p className="text-[11px] text-white/25 italic">No extra images.</p>}
+            </div>
+
+            {/* Variants — Color / Storage / Accessories */}
+            <div className="col-span-2 space-y-3 p-3 rounded-xl bg-white/3 border border-white/8">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-white/70">Variants</span>
+                  <p className="text-[10px] text-white/30 mt-0.5">Add color, storage, or accessory options customers can select</p>
+                </div>
+                <button onClick={() => set("variants", [...(product.variants ?? []), { name: "Color", type: "color" as const, options: [] }])}
+                  className="flex items-center gap-1 text-[11px] font-semibold text-primary/70 hover:text-primary px-2 py-1 rounded-lg hover:bg-primary/10 transition-colors">
+                  <Plus className="w-3 h-3" /> Add Group
+                </button>
+              </div>
+              {(product.variants ?? []).map((group, gi) => (
+                <div key={gi} className="bg-white/3 border border-white/8 rounded-xl p-3 space-y-2">
+                  <div className="flex gap-2 items-center">
+                    <input value={group.name} placeholder="Group name (e.g. Color)"
+                      onChange={e => { const u = [...(product.variants ?? [])]; u[gi] = { ...u[gi], name: e.target.value }; set("variants", u); }}
+                      className="flex-1 h-8 bg-white/5 border border-white/8 rounded-lg px-3 text-xs outline-none focus:border-primary/40 placeholder:text-white/20" />
+                    <select value={group.type}
+                      onChange={e => { const u = [...(product.variants ?? [])]; u[gi] = { ...u[gi], type: e.target.value as any }; set("variants", u); }}
+                      className="h-8 bg-white/5 border border-white/8 rounded-lg px-2 text-xs outline-none focus:border-primary/40 text-white">
+                      <option value="color" className="bg-[#111118]">Color</option>
+                      <option value="storage" className="bg-[#111118]">Storage</option>
+                      <option value="accessory" className="bg-[#111118]">Accessory</option>
+                      <option value="other" className="bg-[#111118]">Other</option>
+                    </select>
+                    <button onClick={() => set("variants", (product.variants ?? []).filter((_, j) => j !== gi))}
+                      className="w-8 h-8 rounded-lg bg-white/5 border border-white/8 flex items-center justify-center text-white/30 hover:text-red-400 transition-all shrink-0">
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                  {/* Options */}
+                  <div className="space-y-1.5 pl-1">
+                    {group.options.map((opt, oi) => (
+                      <div key={oi} className="flex gap-1.5 items-center">
+                        <input value={opt.label} placeholder="Label" onChange={e => { const u = [...(product.variants ?? [])]; u[gi].options[oi] = { ...u[gi].options[oi], label: e.target.value }; set("variants", u); }}
+                          className="flex-1 h-7 bg-white/5 border border-white/8 rounded-lg px-2 text-xs outline-none focus:border-primary/40 placeholder:text-white/20" />
+                        <input value={opt.value} placeholder="value" onChange={e => { const u = [...(product.variants ?? [])]; u[gi].options[oi] = { ...u[gi].options[oi], value: e.target.value }; set("variants", u); }}
+                          className="w-20 h-7 bg-white/5 border border-white/8 rounded-lg px-2 text-xs outline-none focus:border-primary/40 placeholder:text-white/20" />
+                        {group.type === "color" && (
+                          <input type="color" value={opt.hex || "#888888"} onChange={e => { const u = [...(product.variants ?? [])]; u[gi].options[oi] = { ...u[gi].options[oi], hex: e.target.value }; set("variants", u); }}
+                            className="w-7 h-7 rounded-lg border border-white/8 bg-transparent cursor-pointer p-0.5" />
+                        )}
+                        {group.type === "storage" && (
+                          <input type="number" value={opt.priceOffset ?? 0} placeholder="+price" onChange={e => { const u = [...(product.variants ?? [])]; u[gi].options[oi] = { ...u[gi].options[oi], priceOffset: Number(e.target.value) }; set("variants", u); }}
+                            className="w-20 h-7 bg-white/5 border border-white/8 rounded-lg px-2 text-xs outline-none focus:border-primary/40 placeholder:text-white/20" />
+                        )}
+                        <button onClick={() => { const u = [...(product.variants ?? [])]; u[gi].options = u[gi].options.filter((_, j) => j !== oi); set("variants", u); }}
+                          className="w-7 h-7 rounded-lg bg-white/5 border border-white/8 flex items-center justify-center text-white/30 hover:text-red-400 transition-all shrink-0">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                    <button onClick={() => { const u = [...(product.variants ?? [])]; u[gi].options = [...u[gi].options, { label: "", value: "", inStock: true }]; set("variants", u); }}
+                      className="flex items-center gap-1 text-[11px] text-primary/60 hover:text-primary px-2 py-1 rounded-lg hover:bg-primary/10 transition-colors">
+                      <Plus className="w-3 h-3" /> Add Option
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {!(product.variants?.length) && <p className="text-[11px] text-white/25 italic">No variants yet.</p>}
+            </div>
+
+            {/* Accessory IDs */}
+            <div className="col-span-2 space-y-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-white/70">Accessory Products</span>
+                  <p className="text-[10px] text-white/30 mt-0.5">Product IDs shown as "Recommended Accessories" on this product's page</p>
+                </div>
+                <button onClick={() => set("accessoryIds", [...(product.accessoryIds ?? []), ""])}
+                  className="flex items-center gap-1 text-[11px] font-semibold text-primary/70 hover:text-primary px-2 py-1 rounded-lg hover:bg-primary/10 transition-colors">
+                  <Plus className="w-3 h-3" /> Add
+                </button>
+              </div>
+              {(product.accessoryIds ?? []).map((aid, ai) => {
+                const found = allProductsForLookup.find(p => p.id === aid);
+                return (
+                  <div key={ai} className="flex gap-2 items-center">
+                    <input value={aid} placeholder="Product ID (e.g. ac1)"
+                      onChange={e => { const u = [...(product.accessoryIds ?? [])]; u[ai] = e.target.value; set("accessoryIds", u); }}
+                      className="flex-1 h-8 bg-white/5 border border-white/8 rounded-lg px-3 text-xs font-mono outline-none focus:border-primary/40 placeholder:text-white/20" />
+                    {found ? <span className="text-[10px] text-green-400 font-semibold truncate max-w-[120px]">{found.name}</span>
+                      : aid ? <span className="text-[10px] text-red-400">Not found</span> : null}
+                    <button onClick={() => set("accessoryIds", (product.accessoryIds ?? []).filter((_, j) => j !== ai))}
+                      className="w-8 h-8 rounded-lg bg-white/5 border border-white/8 flex items-center justify-center text-white/30 hover:text-red-400 transition-all shrink-0">
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
+              {!(product.accessoryIds?.length) && <p className="text-[11px] text-white/25 italic">Auto-shows Accessories category products.</p>}
             </div>
 
             {/* Specs */}
@@ -534,7 +656,7 @@ export function ProductsTab() {
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {stats.map(({ label, value, color }) => (
           <div key={label} className="bg-[#111118] border border-white/8 rounded-2xl p-4 text-center">
             <p className={`font-display text-2xl font-black ${color}`}>{value}</p>

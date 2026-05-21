@@ -8,6 +8,20 @@ export interface ProductFAQ {
   a: string;
 }
 
+export interface ProductVariantOption {
+  label: string;   // e.g. "Midnight Black", "256GB", "Case"
+  value: string;   // slug/key
+  hex?: string;    // for colors: "#1a1a1a"
+  priceOffset?: number; // price difference from base
+  inStock?: boolean;
+}
+
+export interface ProductVariantGroup {
+  name: string;    // e.g. "Color", "Storage", "Accessories"
+  type: "color" | "storage" | "accessory" | "other";
+  options: ProductVariantOption[];
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -31,6 +45,11 @@ export interface Product {
   sku?: string;
   thingsToKnow?: string[];
   relatedProductIds?: string[];
+  condition?: "new" | "ex-used";
+  conditionGrade?: "A" | "B" | "C";
+  conditionNotes?: string;
+  variants?: ProductVariantGroup[];
+  accessoryIds?: string[]; // IDs of accessory products to show on detail page
 }
 
 export const WHATSAPP_NUMBER = "254700000000";
@@ -61,6 +80,19 @@ export const allProducts: Product[] = [
     ],
     badge: "SALE", rating: 4.9, reviews: 1240, preorder: false, category: "Phones", subcategory: "Samsung", inStock: true, brand: "Samsung", sku: "SGS25U",
     description: "The ultimate Android flagship. 200MP camera, built-in S Pen, Snapdragon 8 Elite, and a massive 5000mAh battery.",
+    variants: [
+      { name: "Color", type: "color", options: [
+        { label: "Titanium Black", value: "black", hex: "#1a1a1a", inStock: true },
+        { label: "Titanium Gray", value: "gray", hex: "#6b7280", inStock: true },
+        { label: "Titanium Whitesilver", value: "white", hex: "#e5e7eb", inStock: false },
+      ]},
+      { name: "Storage", type: "storage", options: [
+        { label: "256GB", value: "256", inStock: true },
+        { label: "512GB", value: "512", priceOffset: 10000, inStock: true },
+        { label: "1TB", value: "1tb", priceOffset: 25000, inStock: true },
+      ]},
+    ],
+    accessoryIds: ["ac1"],
     features: ["200MP quad-camera system with AI scene detection", "Built-in S Pen with 2.8ms latency", "Snapdragon 8 Elite — fastest mobile chip", "6.9\" Dynamic AMOLED 2X, 120Hz, 2600 nits peak", "5000mAh with 45W fast charge & 15W wireless"],
     specs: [
       { label: "Display", value: "6.9\" Dynamic AMOLED 2X, 3088×1440, 120Hz, 2600 nits" },
@@ -93,6 +125,20 @@ export const allProducts: Product[] = [
     ],
     badge: "HOT", rating: 4.9, reviews: 2100, preorder: false, category: "Phones", subcategory: "iPhone", inStock: true, brand: "Apple", sku: "IP16PM",
     description: "Apple's most powerful iPhone. A18 Pro chip, 48MP Fusion camera system, titanium design, and 4K 120fps ProRes video.",
+    variants: [
+      { name: "Color", type: "color", options: [
+        { label: "Black Titanium", value: "black", hex: "#2d2d2d", inStock: true },
+        { label: "White Titanium", value: "white", hex: "#f0ede8", inStock: true },
+        { label: "Natural Titanium", value: "natural", hex: "#b8a99a", inStock: true },
+        { label: "Desert Titanium", value: "desert", hex: "#c8a97a", inStock: false },
+      ]},
+      { name: "Storage", type: "storage", options: [
+        { label: "256GB", value: "256", inStock: true },
+        { label: "512GB", value: "512", priceOffset: 15000, inStock: true },
+        { label: "1TB", value: "1tb", priceOffset: 30000, inStock: true },
+      ]},
+    ],
+    accessoryIds: ["ac1"],
     features: ["A18 Pro chip — fastest iPhone chip ever", "48MP Fusion camera with 5x optical zoom", "4K 120fps ProRes video recording", "6.9\" Super Retina XDR OLED, ProMotion 120Hz", "Titanium frame — lighter and stronger than steel"],
     specs: [
       { label: "Display", value: "6.9\" Super Retina XDR OLED, 2868×1320, 120Hz ProMotion" },
@@ -123,6 +169,17 @@ export const allProducts: Product[] = [
     ],
     badge: "SALE", rating: 4.5, reviews: 567, preorder: false, category: "Phones", subcategory: "Tecno", inStock: true, brand: "Tecno", sku: "TC40P",
     description: "50MP AI triple camera, 5000mAh battery with 33W fast charge, and a stunning 6.78\" AMOLED display.",
+    variants: [
+      { name: "Color", type: "color", options: [
+        { label: "Midnight Black", value: "black", hex: "#1a1a2e", inStock: true },
+        { label: "Pearl White", value: "white", hex: "#f8f8f0", inStock: true },
+        { label: "Lavender Purple", value: "purple", hex: "#9b7fc7", inStock: true },
+      ]},
+      { name: "Storage", type: "storage", options: [
+        { label: "128GB", value: "128", inStock: true },
+        { label: "256GB", value: "256", priceOffset: 4000, inStock: true },
+      ]},
+    ],
     features: ["50MP AI triple rear camera", "6.78\" curved AMOLED, 120Hz", "5000mAh + 33W fast charge", "MediaTek Helio G99 Ultimate", "Dual stereo speakers"],
     specs: [
       { label: "Display", value: "6.78\" AMOLED, 2400×1080, 120Hz" },
@@ -314,7 +371,51 @@ export const allProducts: Product[] = [
   { id: "g3", name: "ROG Ally X Gaming Handheld", price: 99999, originalPrice: 119999, image: "https://images.unsplash.com/photo-1535589611447-4f986cf80bae?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.7, reviews: 456, preorder: false, category: "Gaming", subcategory: "Consoles", inStock: true, description: "Ryzen Z1 Extreme, 7\" 120Hz, 24GB RAM.", brand: "ASUS" },
 
   // CAMERAS
-  { id: "c1", name: "Sony A7R VI", price: 389999, image: "https://images.unsplash.com/photo-1606986628025-35d57e735ae0?w=500&h=500&fit=crop&q=80", badge: "PRE-ORDER", rating: 4.9, reviews: 123, preorder: true, category: "Cameras", subcategory: "DSLRs", inStock: false, description: "61MP BSI sensor, 8K video, AI autofocus.", brand: "Sony" },
+  {
+    id: "c1", name: "Sony A7R VI", price: 389999, originalPrice: 429999,
+    image: "https://images.unsplash.com/photo-1606986628025-35d57e735ae0?w=500&h=500&fit=crop&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1606986628025-35d57e735ae0?w=500&h=500&fit=crop&q=80",
+      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&h=800&fit=crop&q=80",
+      "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=800&h=800&fit=crop&q=80",
+    ],
+    badge: "PRE-ORDER", rating: 4.9, reviews: 123, preorder: true, category: "Cameras", subcategory: "DSLRs", inStock: false, brand: "Sony", sku: "ILCE-7RM6",
+    description: "Sony's most advanced mirrorless camera. 61MP BSI full-frame sensor, 8K video recording, AI-powered autofocus, and 10fps continuous shooting.",
+    features: [
+      "61MP BSI full-frame Exmor R sensor",
+      "8K 30fps & 4K 120fps video recording",
+      "AI-powered real-time tracking autofocus",
+      "10fps continuous shooting with AE/AF",
+      "5-axis in-body image stabilization (8.5 stops)",
+      "Dual CFexpress Type A / SD card slots",
+    ],
+    specs: [
+      { label: "Sensor", value: "61MP BSI full-frame Exmor R CMOS" },
+      { label: "Processor", value: "BIONZ XR + AI Processing Unit" },
+      { label: "Autofocus", value: "759-point phase-detect, AI subject recognition" },
+      { label: "Video", value: "8K 30fps, 4K 120fps, 10-bit 4:2:2 internal" },
+      { label: "ISO Range", value: "100–32000 (expandable 50–102400)" },
+      { label: "Stabilization", value: "5-axis IBIS, 8.5 stops compensation" },
+      { label: "Burst Speed", value: "10fps mechanical / 15fps electronic" },
+      { label: "Viewfinder", value: "9.44M-dot OLED EVF, 0.9x magnification" },
+      { label: "LCD", value: "3.2\" 2.1M-dot fully articulating touchscreen" },
+      { label: "Battery", value: "NP-FZ100, ~530 shots per charge" },
+      { label: "Connectivity", value: "Wi-Fi 6, Bluetooth 5.3, USB-C (USB 3.2 Gen 2)" },
+      { label: "Dimensions", value: "131.3 × 96.4 × 82.4mm, 737g (with battery)" },
+    ],
+    faqs: [
+      { q: "When will it ship?", a: "Pre-orders ship within 2–4 weeks of the official launch date." },
+      { q: "Does it work with existing Sony E-mount lenses?", a: "Yes, fully compatible with all Sony FE and E-mount lenses." },
+      { q: "Is a lens included?", a: "Body only. Lenses are sold separately." },
+      { q: "What memory cards does it support?", a: "Dual slots: CFexpress Type A and SD UHS-II." },
+    ],
+    thingsToKnow: [
+      "Pre-order — ships on launch day",
+      "Body only — no lens included",
+      "Requires CFexpress Type A or UHS-II SD card for 8K recording",
+      "10% pre-order discount applied at checkout",
+    ],
+  },
   { id: "c2", name: "DJI Mavic 4 Pro", price: 189999, originalPrice: 219999, image: "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.8, reviews: 345, preorder: false, category: "Cameras", subcategory: "Drones", inStock: true, description: "Hasselblad camera, 46min flight, 20km range.", brand: "DJI" },
   { id: "c3", name: "GoPro Hero 13 Black", price: 54999, originalPrice: 64999, image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.7, reviews: 678, preorder: false, category: "Cameras", subcategory: "Action Cameras", inStock: true, description: "5.3K60, HyperSmooth 7.0, 27m waterproof.", brand: "GoPro" },
 
@@ -324,6 +425,38 @@ export const allProducts: Product[] = [
 
   // ACCESSORIES
   { id: "ac1", name: "Anker 140W GaN Charger", price: 8999, originalPrice: 11999, image: "https://images.unsplash.com/photo-1591290621749-cd413eee3e10?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.7, reviews: 1234, preorder: false, category: "Accessories", subcategory: "Chargers", inStock: true, description: "3 ports, charges laptop + 2 phones simultaneously.", brand: "Anker" },
+
+  // EX-USED
+  { id: "eu1", name: "iPhone 13 Pro Max — Ex-Used", price: 89999, originalPrice: 149999, image: "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.7, reviews: 320, preorder: false, category: "Phones", subcategory: "iPhone", inStock: true, description: "Excellent condition. 256GB, Sierra Blue. Battery health 91%.", brand: "Apple", condition: "ex-used", conditionGrade: "A", conditionNotes: "Minor scuff on frame, screen perfect",
+    variants: [{ name: "Storage", type: "storage", options: [{ label: "128GB", value: "128", inStock: true }, { label: "256GB", value: "256", priceOffset: 5000, inStock: true }]}]},
+  { id: "eu2", name: "Samsung Galaxy S22 Ultra — Ex-Used", price: 69999, originalPrice: 129999, image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.5, reviews: 210, preorder: false, category: "Phones", subcategory: "Samsung", inStock: true, description: "Good condition. 256GB, Phantom Black. Battery health 85%.", brand: "Samsung", condition: "ex-used", conditionGrade: "B", conditionNotes: "Light scratches on back glass",
+    variants: [{ name: "Color", type: "color", options: [{ label: "Phantom Black", value: "black", hex: "#1a1a1a", inStock: true }, { label: "Burgundy", value: "burgundy", hex: "#800020", inStock: false }]}]},
+  { id: "eu3", name: "Google Pixel 7 Pro — Ex-Used", price: 49999, originalPrice: 89999, image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.4, reviews: 180, preorder: false, category: "Phones", subcategory: "Google Pixel", inStock: true, description: "Fair condition. 128GB, Obsidian. Fully functional.", brand: "Google", condition: "ex-used", conditionGrade: "C", conditionNotes: "Visible scratches on screen edges" },
+  { id: "eu4", name: "iPhone 14 — Ex-Used", price: 79999, originalPrice: 119999, image: "https://images.unsplash.com/photo-1663499482523-1c0c1bae4ce1?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.6, reviews: 290, preorder: false, category: "Phones", subcategory: "iPhone", inStock: true, description: "Like new. 128GB, Midnight. Battery health 94%.", brand: "Apple", condition: "ex-used", conditionGrade: "A", conditionNotes: "No visible wear",
+    variants: [{ name: "Color", type: "color", options: [{ label: "Midnight", value: "midnight", hex: "#1c1c1e", inStock: true }, { label: "Starlight", value: "starlight", hex: "#f5f0e8", inStock: true }, { label: "Blue", value: "blue", hex: "#4a90d9", inStock: false }]}]},
+  { id: "eu5", name: "OnePlus 11 — Ex-Used", price: 44999, originalPrice: 79999, image: "https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.3, reviews: 145, preorder: false, category: "Phones", subcategory: "Oppo", inStock: true, description: "Good condition. 256GB, Titan Black. 100W charging.", brand: "OnePlus", condition: "ex-used", conditionGrade: "B", conditionNotes: "Small dent on corner" },
+
+  // PRE-ORDERS
+  { id: "po1", name: "Samsung Galaxy S25 FE", price: 79999, image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=500&h=500&fit=crop&q=80", badge: "NEW", rating: 4.8, reviews: 0, preorder: true, category: "Phones", subcategory: "Samsung", inStock: false, description: "Fan Edition of the S25 series. Snapdragon 8 Elite, 50MP camera, 4500mAh.", brand: "Samsung",
+    variants: [
+      { name: "Color", type: "color", options: [{ label: "Graphite", value: "graphite", hex: "#4b5563", inStock: true }, { label: "Mint", value: "mint", hex: "#6ee7b7", inStock: true }, { label: "Lavender", value: "lavender", hex: "#c4b5fd", inStock: true }]},
+      { name: "Storage", type: "storage", options: [{ label: "128GB", value: "128", inStock: true }, { label: "256GB", value: "256", priceOffset: 5000, inStock: true }]},
+    ]},
+  { id: "po2", name: "iPhone 17 Pro", price: 189999, image: "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=500&h=500&fit=crop&q=80", badge: "NEW", rating: 5.0, reviews: 0, preorder: true, category: "Phones", subcategory: "iPhone", inStock: false, description: "Next-gen A19 Pro chip, periscope camera, titanium design. Reserve yours now.", brand: "Apple",
+    variants: [
+      { name: "Color", type: "color", options: [{ label: "Space Black", value: "black", hex: "#1c1c1e", inStock: true }, { label: "Silver", value: "silver", hex: "#e8e8e8", inStock: true }, { label: "Gold", value: "gold", hex: "#d4a853", inStock: true }]},
+      { name: "Storage", type: "storage", options: [{ label: "256GB", value: "256", inStock: true }, { label: "512GB", value: "512", priceOffset: 20000, inStock: true }, { label: "1TB", value: "1tb", priceOffset: 40000, inStock: true }]},
+    ]},
+  { id: "po3", name: "Google Pixel 10 Pro", price: 129999, image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&h=500&fit=crop&q=80", badge: "NEW", rating: 4.9, reviews: 0, preorder: true, category: "Phones", subcategory: "Google Pixel", inStock: false, description: "Tensor G5 chip, 7 years of updates, best-in-class AI photography.", brand: "Google",
+    variants: [
+      { name: "Color", type: "color", options: [{ label: "Obsidian", value: "obsidian", hex: "#1a1a1a", inStock: true }, { label: "Porcelain", value: "porcelain", hex: "#f0ede8", inStock: true }, { label: "Hazel", value: "hazel", hex: "#8b7355", inStock: true }]},
+      { name: "Storage", type: "storage", options: [{ label: "128GB", value: "128", inStock: true }, { label: "256GB", value: "256", priceOffset: 10000, inStock: true }]},
+    ]},
+  { id: "po4", name: "Xiaomi 15 Ultra", price: 149999, image: "https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=500&h=500&fit=crop&q=80", badge: "NEW", rating: 4.8, reviews: 0, preorder: true, category: "Phones", subcategory: "Xiaomi", inStock: false, description: "Leica quad-camera, 90W wireless charging, Snapdragon 8 Elite.", brand: "Xiaomi",
+    variants: [
+      { name: "Color", type: "color", options: [{ label: "Black", value: "black", hex: "#111111", inStock: true }, { label: "White", value: "white", hex: "#f5f5f5", inStock: true }]},
+      { name: "Storage", type: "storage", options: [{ label: "256GB", value: "256", inStock: true }, { label: "512GB", value: "512", priceOffset: 15000, inStock: true }]},
+    ]},
   { id: "ac2", name: "Logitech MX Master 4", price: 14999, originalPrice: 17999, image: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=500&h=500&fit=crop&q=80", badge: "SALE", rating: 4.8, reviews: 890, preorder: false, category: "Accessories", subcategory: "Accessories", inStock: true, description: "8K DPI, MagSpeed scroll, 70-day battery.", brand: "Logitech" },
 ];
 

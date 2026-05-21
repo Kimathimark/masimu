@@ -1,5 +1,4 @@
-/** @import must precede all other statements */
-@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&family=Outfit:wght@400;500;600;700;800;900&display=swap");
+/* Fonts loaded via <link> in index.html for non-blocking load */
 
 @tailwind base;
 @tailwind components;
@@ -40,11 +39,19 @@
 
 @layer base {
   * { @apply border-border; }
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
   body {
     @apply bg-background text-foreground;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* iOS momentum scrolling */
+    -webkit-overflow-scrolling: touch;
   }
   :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
     overflow-wrap: anywhere;
@@ -55,6 +62,35 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: hsl(38 91% 55% / 0.4); border-radius: 9999px; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(38 91% 55% / 0.7); }
+
+  /* Fix iOS input zoom — must be 16px+ */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* Prevent images overflowing */
+  img { max-width: 100%; height: auto; }
+
+  /* Remove iOS tap highlight */
+  button, a, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Safe area for notched phones */
+  .safe-bottom {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  /* Ultra-wide cap */
+  @media (min-width: 1920px) {
+    .container { max-width: 1600px !important; }
+  }
+
+  /* Fluid font for very small screens */
+  @media (max-width: 374px) {
+    html { font-size: 14px; }
+  }
 }
 
 @layer components {
@@ -63,9 +99,11 @@
   .card-hover {
     transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease, border-color 0.3s ease;
   }
-  .card-hover:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 50px rgba(245, 166, 35, 0.12), 0 0 0 1px hsl(38 91% 55% / 0.2);
+  @media (hover: hover) {
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(245, 166, 35, 0.12), 0 0 0 1px hsl(38 91% 55% / 0.2);
+    }
   }
 
   .glow-button {
@@ -74,9 +112,11 @@
     box-shadow: 0 0 18px hsl(38 91% 55% / 0.35);
     transition: box-shadow 0.3s ease, transform 0.2s ease;
   }
-  .glow-button:hover {
-    box-shadow: 0 0 32px hsl(38 91% 55% / 0.55);
-    transform: translateY(-1px);
+  @media (hover: hover) {
+    .glow-button:hover {
+      box-shadow: 0 0 32px hsl(38 91% 55% / 0.55);
+      transform: translateY(-1px);
+    }
   }
   .glow-button::after {
     content: '';
@@ -154,6 +194,284 @@
     z-index: 1;
   }
 
-  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .compare-glow {
+    box-shadow: 0 0 0 1px hsl(38 91% 55% / 0.4), 0 0 24px hsl(38 91% 55% / 0.25), 0 0 60px hsl(252 70% 60% / 0.15);
+    transition: box-shadow 0.3s ease;
+  }
+  .compare-glow:hover {
+    box-shadow: 0 0 0 1px hsl(38 91% 55% / 0.7), 0 0 36px hsl(38 91% 55% / 0.4), 0 0 80px hsl(252 70% 60% / 0.25);
+  }
+  .compare-glow-active {
+    box-shadow: 0 0 0 2px hsl(38 91% 55% / 0.8), 0 0 30px hsl(38 91% 55% / 0.5), 0 0 70px hsl(252 70% 60% / 0.3);
+    animation: compare-pulse 2s infinite;
+  }
+  @keyframes compare-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px hsl(38 91% 55% / 0.8), 0 0 30px hsl(38 91% 55% / 0.5), 0 0 70px hsl(252 70% 60% / 0.3); }
+    50% { box-shadow: 0 0 0 2px hsl(38 91% 55% / 0.4), 0 0 50px hsl(38 91% 55% / 0.3), 0 0 100px hsl(252 70% 60% / 0.2); }
+  }
+
+
+  /* ── MOBILE: ensure compare bar doesn't overlap content ── */
+  @media (max-width: 640px) {
+    .fixed.bottom-6.left-1\/2 {
+      bottom: max(1.5rem, env(safe-area-inset-bottom));
+      width: calc(100vw - 2rem);
+      left: 1rem;
+      transform: none;
+    }
+  }
+
+  /* ── MOBILE: WhatsApp button safe area ── */
+  @media (max-width: 640px) {
+    .fixed.bottom-6.right-4 {
+      bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4rem));
+    }
+  }
+
+  /* ── TOUCH: larger tap targets on mobile ── */
+  @media (max-width: 768px) {
+    button, a {
+      min-height: 36px;
+    }
+  }
+
+  /* ── MOBILE: prevent horizontal scroll from animations ── */
+  .overflow-hidden { overflow: hidden; }
+
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* ── DISABLE ANIMATIONS (admin toggle) ── */
+  body.no-animations *,
+  body.no-animations *::before,
+  body.no-animations *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* ── BUTTON RIPPLE ── */
+  button, a[role="button"], .glow-button {
+    position: relative;
+    overflow: hidden;
+  }
+  button::after, a[role="button"]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.18) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  button:active::after, a[role="button"]:active::after {
+    opacity: 1;
+    transition: opacity 0s;
+  }
+
+  /* ── PRIMARY BUTTON GLOW PULSE ── */
+  .glow-button {
+    animation: btn-breathe 3s ease-in-out infinite;
+  }
+  @keyframes btn-breathe {
+    0%, 100% { box-shadow: 0 0 12px hsl(38 91% 55% / 0.3), 0 0 0 0 hsl(38 91% 55% / 0.15); }
+    50%       { box-shadow: 0 0 28px hsl(38 91% 55% / 0.55), 0 0 0 6px hsl(38 91% 55% / 0); }
+  }
+  .glow-button:hover {
+    animation: none;
+    box-shadow: 0 0 36px hsl(38 91% 55% / 0.7), 0 4px 20px rgba(0,0,0,0.3);
+    transform: translateY(-2px) scale(1.02);
+    transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .glow-button:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ── CARD HOVER LIFT + GLOW ── */
+  .card-hover {
+    transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
+  }
+  @media (hover: hover) {
+    .card-hover:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 20px 50px rgba(245,166,35,0.15),
+                  0 0 0 1px hsl(38 91% 55% / 0.25),
+                  0 0 60px hsl(38 91% 55% / 0.06);
+    }
+  }
+
+  /* ── NAVBAR LINK UNDERLINE SLIDE ── */
+  nav a {
+    position: relative;
+  }
+  nav a::before {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    right: 50%;
+    height: 2px;
+    background: hsl(38 91% 55%);
+    border-radius: 9999px;
+    transition: left 0.25s ease, right 0.25s ease;
+  }
+  nav a:hover::before {
+    left: 8px;
+    right: 8px;
+  }
+
+  /* ── FLOATING BADGE BOUNCE ── */
+  @keyframes badge-pop {
+    0%   { transform: scale(0.6); opacity: 0; }
+    70%  { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .badge-pop { animation: badge-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+  /* ── INPUT FOCUS GLOW ── */
+  input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 0 2px hsl(38 91% 55% / 0.25), 0 0 16px hsl(38 91% 55% / 0.1);
+    transition: box-shadow 0.2s ease;
+  }
+
+  /* ── SKELETON SHIMMER ── */
+  @keyframes skeleton-wave {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg,
+      hsl(252 45% 16%) 25%,
+      hsl(252 45% 22%) 50%,
+      hsl(252 45% 16%) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-wave 1.6s ease-in-out infinite;
+  }
+
+  /* ── HERO GRADIENT TEXT SHIMMER ── */
+  .gradient-text {
+    background: linear-gradient(135deg,
+      hsl(38 91% 70%),
+      hsl(38 91% 45%),
+      hsl(38 91% 75%),
+      hsl(38 91% 50%));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: text-shimmer 4s linear infinite;
+  }
+  @keyframes text-shimmer {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  /* ── COMPARE GLOW PULSE ── */
+  .compare-glow-active {
+    animation: compare-pulse 2s ease-in-out infinite;
+  }
+  @keyframes compare-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px hsl(38 91% 55% / 0.8), 0 0 20px hsl(38 91% 55% / 0.4); }
+    50%       { box-shadow: 0 0 0 4px hsl(38 91% 55% / 0.3), 0 0 40px hsl(38 91% 55% / 0.2); }
+  }
+
+  /* ── WISHLIST HEART POP ── */
+  @keyframes heart-pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.4); }
+    70%  { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+  .heart-pop { animation: heart-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* ── PAGE TRANSITION FADE ── */
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  main, .page-enter { animation: page-in 0.4s ease forwards; }
+
+  /* ── FLOATING WHATSAPP PULSE ── */
+  .fixed.bg-\[#25D366\] {
+    animation: wa-float 3s ease-in-out infinite;
+  }
+  @keyframes wa-float {
+    0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 4px 24px rgba(37,211,102,0.4); }
+    50%       { transform: translateY(-4px) scale(1.03); box-shadow: 0 8px 32px rgba(37,211,102,0.6); }
+  }
+
+  /* ── STAGGER FADE-IN for grid items ── */
+  @keyframes stagger-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── PRICE TAG POP ── */
+  @keyframes price-pop {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.12); color: hsl(38 91% 65%); }
+    100% { transform: scale(1); }
+  }
+  .price-pop { animation: price-pop 0.35s ease forwards; }
+
+  /* ── CART BADGE BOUNCE ── */
+  @keyframes cart-bounce {
+    0%, 100% { transform: scale(1); }
+    40%      { transform: scale(1.5) rotate(10deg); }
+    70%      { transform: scale(0.9); }
+  }
+
+  /* ── NOTIFICATION DOT PING ── */
+  @keyframes ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
+  }
+  .animate-ping { animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+  /* ── DEAL BADGE WIGGLE ── */
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+  .wiggle { animation: wiggle 0.5s ease-in-out 3; }
+
+  /* ── SCROLL REVEAL (used by motion.div whileInView) ── */
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TICKER PAUSE ON HOVER ── */
+  .ticker-track { animation: ticker 30s linear infinite; }
+  .ticker-track:hover { animation-play-state: paused; }
+
+  /* ── ACTIVE NAV LINK GLOW ── */
+  nav a.bg-primary\/15 {
+    box-shadow: 0 0 12px hsl(38 91% 55% / 0.2);
+  }
+
+  /* ── CARD IMAGE ZOOM SMOOTH ── */
+  .card-hover img {
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .card-hover:hover img {
+    transform: scale(1.07);
+  }
+
+  /* ── BUTTON PRESS DEPTH ── */
+  button:active:not(:disabled) {
+    transform: scale(0.96) translateY(1px);
+  }
+
+  /* ── MODAL BACKDROP BLUR IN ── */
+  @keyframes backdrop-in {
+    from { backdrop-filter: blur(0); background: transparent; }
+    to   { backdrop-filter: blur(8px); background: rgba(0,0,0,0.5); }
+  }
+
+  /* ── TOAST SLIDE IN ── */
+  @keyframes toast-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+  }
 }

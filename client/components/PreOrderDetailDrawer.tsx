@@ -167,7 +167,7 @@ export default function PreOrderDetailDrawer({ product, onClose, onReserve }: Pr
           </div>
 
           {/* CTA */}
-          <div className="flex gap-3 pt-2 sticky bottom-0 bg-card pb-1">
+          <div className="flex gap-3 pt-2 sticky bottom-0 bg-card pb-safe" style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}>
             <Button onClick={() => { onClose(); onReserve(); }} className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold h-11">
               Reserve Now
             </Button>

@@ -3,8 +3,8 @@ import { useAdmin } from "@/context/AdminContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, ShieldCheck, Settings, Home, Tag, Package, Truck, Link2, ShoppingBag, ExternalLink, Menu, X, ChevronRight, Bell } from "lucide-react";
-import { GeneralTab, HeroTab, DealsTab, PreordersTab, ShippingTab, FooterTab } from "@/components/AdminTabs";
+import { LogOut, ShieldCheck, Settings, Home, Tag, Package, Truck, Link2, ShoppingBag, ExternalLink, Menu, X, ChevronRight, Bell, Video, Zap } from "lucide-react";
+import { GeneralTab, HeroTab, DealsTab, PreordersTab, ShippingTab, FooterTab, ExUsedTab, PagesTab, PhoneVideosTab, FeaturesTab } from "@/components/AdminTabs";
 import { ProductsTab, PreOrdersProductTab } from "@/components/AdminProducts";
 import { NotificationsTab } from "@/components/AdminNotifications";
 import { useNotifications } from "@/context/NotificationsContext";
@@ -57,15 +57,19 @@ function AdminLogin() {
 
 /* ── Nav config ─────────────────────────────────────────────────────────────── */
 const NAV = [
-  { id: "general",         label: "General",         icon: Settings,    desc: "WhatsApp · Ticker · Brands" },
-  { id: "home",            label: "Home Page",       icon: Home,        desc: "Hero · Banner · Newsletter" },
-  { id: "deals",           label: "Deals",           icon: Tag,         desc: "Hero · Countdown · Filters" },
-  { id: "preorders",       label: "Pre-Orders",      icon: Package,     desc: "Hero · Benefits · Labels" },
-  { id: "preorderproducts",label: "Pre-Order Items", icon: Package,     desc: "Manage pre-order products" },
-  { id: "shipping",        label: "Shipping",        icon: Truck,       desc: "Cart · Checkout · Delivery" },
-  { id: "footer",          label: "Footer",          icon: Link2,       desc: "Links · Branding · Copyright" },
-  { id: "products",        label: "Products",        icon: ShoppingBag, desc: "Add · Edit · Delete" },
-  { id: "notifications",   label: "Notifications",   icon: Bell,        desc: "Cart adds · Pre-order reservations" },
+  { id: "general",          label: "General",         icon: Settings,    desc: "Logo · WhatsApp · Ticker · Password" },
+  { id: "features",         label: "Features",        icon: Zap,         desc: "Toggle animations, compare, wishlist & more" },
+  { id: "home",             label: "Home Page",       icon: Home,        desc: "Hero · Banner · Newsletter" },
+  { id: "deals",            label: "Deals",           icon: Tag,         desc: "Hero · Countdown · Filters" },
+  { id: "preorders",        label: "Pre-Orders",      icon: Package,     desc: "Hero · Benefits · Labels" },
+  { id: "preorderproducts", label: "Pre-Order Items", icon: Package,     desc: "Manage pre-order products" },
+  { id: "exused",           label: "Ex-Used",         icon: ShoppingBag, desc: "Hero · Grade descriptions" },
+  { id: "pages",            label: "Pages",           icon: Link2,       desc: "Products · Wishlist · Orders text" },
+  { id: "shipping",         label: "Shipping",        icon: Truck,       desc: "Cart · Checkout · Delivery" },
+  { id: "footer",           label: "Footer",          icon: Link2,       desc: "Links · Branding · Copyright" },
+  { id: "products",         label: "Products",        icon: ShoppingBag, desc: "Add · Edit · Delete" },
+  { id: "notifications",    label: "Notifications",   icon: Bell,        desc: "Cart adds · Pre-order reservations" },
+  { id: "phonevideos",      label: "Phone Videos",    icon: Video,       desc: "Homepage video section · YouTube embeds" },
 ] as const;
 type TabId = typeof NAV[number]["id"];
 
@@ -201,14 +205,18 @@ export default function Admin() {
             <p className="text-xs text-white/35 mt-0.5">{active.desc}</p>
           </div>
           {tab === "general"            && <GeneralTab />}
+          {tab === "features"           && <FeaturesTab />}
           {tab === "home"              && <HeroTab />}
           {tab === "deals"             && <DealsTab />}
           {tab === "preorders"         && <PreordersTab />}
           {tab === "preorderproducts"  && <PreOrdersProductTab />}
+          {tab === "exused"            && <ExUsedTab />}
+          {tab === "pages"             && <PagesTab />}
           {tab === "shipping"          && <ShippingTab />}
           {tab === "footer"            && <FooterTab />}
           {tab === "products"          && <ProductsTab />}
           {tab === "notifications"     && <NotificationsTab />}
+          {tab === "phonevideos"       && <PhoneVideosTab />}
         </main>
       </div>
     </div>

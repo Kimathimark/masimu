@@ -11,7 +11,7 @@ export function NotificationsTab() {
   return (
     <div className="space-y-5">
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 xs:grid-cols-3 gap-3">
         {[
           { label: "Total",     value: notifications.length, color: "text-white" },
           { label: "Cart Adds", value: cart.length,          color: "text-primary" },

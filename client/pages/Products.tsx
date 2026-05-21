@@ -8,78 +8,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import { useWishlist } from "@/context/WishlistContext";
+import { useCompare } from "@/context/CompareContext";
 import { notifyAdmin } from "@/lib/notifyAdmin";
 import { allProducts as defaultProducts, categories, categoryTree, PRODUCTS_PER_PAGE } from "@/lib/products";
 import { useAdmin } from "@/context/AdminContext";
 import Navbar from "@/components/Navbar";
+import LazyImage from "@/components/LazyImage";
+import { CardVariants } from "@/components/CardVariants";
 import type { Product } from "@/lib/products";
 
-const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
-const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" as const } } };
-
-function CompareModal({ products, onClose }: { products: Product[]; onClose: () => void }) {
-  const [a, b] = products;
-  const allLabels = Array.from(new Set([...(a.specs ?? []).map(s => s.label), ...(b.specs ?? []).map(s => s.label)]));
-  const getSpec = (p: Product, label: string) => p.specs?.find(s => s.label === label)?.value ?? "—";
-  return (
-    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card border border-border rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="sticky top-0 bg-card border-b border-border px-5 py-4 flex items-center justify-between">
-          <h2 className="font-black text-lg flex items-center gap-2"><GitCompare className="w-5 h-5 text-primary" /> Compare Products</h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center hover:bg-muted/80"><X className="w-4 h-4" /></button>
-        </div>
-        <div className="grid grid-cols-3 gap-4 p-5 border-b border-border">
-          <div />
-          {[a, b].map(p => (
-            <div key={p.id} className="text-center space-y-2">
-              <img src={p.image} alt={p.name} className="w-24 h-24 object-cover rounded-xl mx-auto border border-border" />
-              <p className="font-bold text-sm leading-tight">{p.name}</p>
-              <p className="text-primary font-black text-base">KES {p.price.toLocaleString()}</p>
-              {p.originalPrice && <p className="text-xs text-muted-foreground line-through">KES {p.originalPrice.toLocaleString()}</p>}
-              <div className="flex items-center justify-center gap-0.5">
-                {[...Array(5)].map((_, i) => <Star key={i} className={`w-3 h-3 ${i < Math.floor(p.rating) ? "fill-yellow-400 text-yellow-400" : "text-muted"}`} />)}
-                <span className="text-xs ml-1">{p.rating}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        {[
-          { label: "Brand", va: a.brand, vb: b.brand },
-          { label: "Category", va: a.category, vb: b.category },
-          { label: "In Stock", va: a.inStock ? "✓ Yes" : "Pre-Order", vb: b.inStock ? "✓ Yes" : "Pre-Order" },
-        ].map(({ label, va, vb }) => (
-          <div key={label} className="grid grid-cols-3 gap-4 px-5 py-3 border-b border-border/50 even:bg-muted/20">
-            <span className="text-xs font-semibold text-muted-foreground">{label}</span>
-            <span className="text-xs text-center">{va}</span>
-            <span className="text-xs text-center">{vb}</span>
-          </div>
-        ))}
-        {allLabels.map((label, i) => (
-          <div key={label} className={`grid grid-cols-3 gap-4 px-5 py-3 border-b border-border/50 ${i % 2 === 0 ? "bg-muted/20" : ""}`}>
-            <span className="text-xs font-semibold text-muted-foreground">{label}</span>
-            <span className="text-xs text-center">{getSpec(a, label)}</span>
-            <span className="text-xs text-center">{getSpec(b, label)}</span>
-          </div>
-        ))}
-        <div className="p-5 grid grid-cols-3 gap-4">
-          <div />
-          {[a, b].map(p => (
-            <Link key={p.id} to={`/products/${p.id}`} onClick={onClose}
-              className="block text-center py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity">
-              View Details
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.03 } } };
+const fadeUp = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" as const } } };
 
 export default function Products() {
   const { addItem } = useCart();
   const { toast } = useToast();
   const { content } = useAdmin();
   const { toggle: toggleWishlist, isWishlisted } = useWishlist();
+  const { toggleCompare, isComparing } = useCompare();
   const [searchParams] = useSearchParams();
   const allProducts = content.products.length > 0 ? content.products : defaultProducts;
   const [search, setSearch] = useState(() => searchParams.get("q") || "");
@@ -87,8 +33,6 @@ export default function Products() {
   const [activeSubcategory, setActiveSubcategory] = useState("All");
   const [sortBy, setSortBy] = useState("newest");
   const [page, setPage] = useState(1);
-  const [compareList, setCompareList] = useState<Product[]>([]);
-  const [showCompare, setShowCompare] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   // Sync URL search param on mount
@@ -104,12 +48,9 @@ export default function Products() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleCompare = (p: Product) => {
-    setCompareList(prev => {
-      if (prev.find(x => x.id === p.id)) return prev.filter(x => x.id !== p.id);
-      if (prev.length >= 2) { toast({ title: "Max 2 products to compare", variant: "destructive" }); return prev; }
-      return [...prev, p];
-    });
+  const handleCompare = (p: Product) => {
+    const ok = toggleCompare(p);
+    if (!ok) toast({ title: "Max 2 products to compare", variant: "destructive" });
   };
 
   const subcategories = activeCategory !== "All" && categoryTree[activeCategory] ? categoryTree[activeCategory] : [];
@@ -161,11 +102,11 @@ export default function Products() {
       <Navbar />
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-black tracking-tight">All Products</h1>
+          <h1 className="text-3xl font-black tracking-tight">{content.productsTitle || "All Products"}</h1>
           <p className="text-muted-foreground text-sm mt-1">{filtered.length} products</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2 mb-4">
+        <div className="flex flex-col sm:flex-row gap-2 mb-4 w-full">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input placeholder="Search products, brands, categories..." value={search}
@@ -211,62 +152,50 @@ export default function Products() {
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
               variants={stagger} initial="hidden" animate="show" exit={{ opacity: 0 }}>
               {paginated.map((p) => (
-                <motion.div key={p.id} variants={fadeUp} className="group bg-card border border-border rounded-xl overflow-hidden card-hover">
-                  <Link to={`/products/${p.id}`} className="block relative h-40 overflow-hidden bg-muted">
-                    <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <motion.div key={p.id} variants={fadeUp} className="group bg-card border border-border rounded-xl overflow-hidden card-hover flex flex-col">
+                  <Link to={`/products/${p.id}`} className="block relative h-40 overflow-hidden bg-muted shrink-0">
+                    <LazyImage src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     <div className="absolute top-2 left-2 flex flex-col gap-1">
                       {p.preorder && <span className="bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">PRE-ORDER</span>}
                       {p.badge === "NEW" && <span className="bg-blue-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">NEW</span>}
-                      {p.originalPrice && p.badge === "SALE" && (
-                        <span className="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
-                          -{Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)}%
-                        </span>
-                      )}
+                      {p.originalPrice && p.badge === "SALE" && <span className="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">-{Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)}%</span>}
+                      {p.condition === "ex-used" && <span className="bg-amber-500/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">{p.conditionGrade ? `Grade ${p.conditionGrade}` : "Ex-Used"}</span>}
                     </div>
-                    {!p.inStock && (
-                      <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] flex items-center justify-center">
-                        <span className="bg-background border border-border text-[10px] font-semibold px-2 py-0.5 rounded-full">Pre-Order</span>
-                      </div>
-                    )}
-                  </Link>
-                  <div className="p-2.5 space-y-1.5">
-                    <p className="text-[10px] text-primary font-semibold uppercase tracking-widest">{p.category}</p>
-                    <Link to={`/products/${p.id}`}>
-                      <h3 className="font-semibold text-xs leading-snug line-clamp-2 hover:text-primary transition-colors">{p.name}</h3>
-                    </Link>
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => <Star key={i} className={`w-2.5 h-2.5 ${i < Math.floor(p.rating) ? "fill-primary text-primary" : "text-muted"}`} />)}
-                      <span className="text-[9px] text-muted-foreground ml-0.5">({p.reviews.toLocaleString()})</span>
-                    </div>
-                    <div>
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-sm font-black">KES {p.price.toLocaleString()}</span>
-                        {p.originalPrice && <span className="text-[10px] text-muted-foreground line-through">KES {p.originalPrice.toLocaleString()}</span>}
-                      </div>
-                      {p.originalPrice && <p className="text-[10px] text-green-400 font-medium">Save KES {(p.originalPrice - p.price).toLocaleString()}</p>}
-                    </div>
-                    <div className="flex gap-1.5 pt-0.5">
-                      <Button onClick={() => addToCart(p)}
-                        className={`flex-1 h-7 text-[11px] font-semibold glow-button ${p.preorder ? "bg-purple-600 hover:bg-purple-700 text-white" : "bg-primary text-primary-foreground"}`}>
-                        <ShoppingCart className="w-3 h-3 mr-1" />{p.preorder ? "Pre-Order" : "Add"}
-                      </Button>
-                      <Link to={`/products/${p.id}`}
-                        className="h-7 px-2.5 rounded-md bg-muted border border-border flex items-center justify-center text-[11px] font-semibold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
-                        View
-                      </Link>
-                      <button onClick={() => toggleCompare(p)} title="Compare"
-                        className={`w-7 h-7 rounded-md border flex items-center justify-center transition-colors ${compareList.find(x => x.id === p.id) ? "bg-primary text-primary-foreground border-primary" : "bg-muted border-border hover:bg-primary/10 hover:border-primary/40"}`}>
+                    {/* Hover: WhatsApp + Compare — desktop only */}
+                    <div className="absolute top-2 right-2 flex-col gap-1 hidden group-hover:flex md:flex md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+                      <a href={waLink(p)} target="_blank" rel="noopener noreferrer" onClick={() => handleWaClick(p)}
+                        className="w-6 h-6 rounded-md bg-[#25D366]/90 border border-[#25D366] flex items-center justify-center hover:bg-[#25D366] transition-colors">
+                        <MessageCircle className="w-3 h-3 text-white" />
+                      </a>
+                      <button onClick={(e) => { e.preventDefault(); handleCompare(p); }}
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center transition-colors ${isComparing(p.id) ? "bg-primary border-primary text-primary-foreground" : "bg-background/80 border-border hover:bg-primary/20 text-muted-foreground"}`}>
                         <GitCompare className="w-3 h-3" />
                       </button>
-                      <button onClick={() => handleWishlist(p)}
-                        className={`w-7 h-7 rounded-md border flex items-center justify-center transition-colors ${isWishlisted(p.id) ? "bg-red-500/20 border-red-500/40 text-red-400" : "bg-muted border-border hover:bg-red-500/10 hover:border-red-500/30"}`}>
-                        <Heart className={`w-3 h-3 ${isWishlisted(p.id) ? "fill-red-400" : ""}`} />
+                      <button onClick={(e) => { e.preventDefault(); handleWishlist(p); }}
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center transition-colors ${isWishlisted(p.id) ? "bg-red-500/80 border-red-500 text-white" : "bg-background/80 border-border hover:bg-red-500/20 text-muted-foreground"}`}>
+                        <Heart className={`w-3 h-3 ${isWishlisted(p.id) ? "fill-white" : ""}`} />
                       </button>
-                      <a href={waLink(p)} target="_blank" rel="noopener noreferrer"
-                        onClick={() => handleWaClick(p)}
-                        className="w-7 h-7 rounded-md bg-[#25D366]/10 border border-[#25D366]/20 flex items-center justify-center hover:bg-[#25D366]/20 transition-colors">
-                        <MessageCircle className="w-3 h-3 text-[#25D366]" />
-                      </a>
+                    </div>
+                  </Link>
+                  <div className="p-2.5 flex flex-col gap-1.5 flex-1 min-h-0">
+                    <p className="text-[10px] text-primary font-semibold uppercase tracking-widest truncate">{p.category}</p>
+                    <Link to={`/products/${p.id}`}><h3 className="font-semibold text-xs leading-snug line-clamp-2 hover:text-primary transition-colors">{p.name}</h3></Link>
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => <Star key={i} className={`w-2 h-2 shrink-0 ${i < Math.floor(p.rating) ? "fill-primary text-primary" : "text-muted"}`} />)}
+                    </div>
+                    <div className="mt-auto pt-1">
+                      <span className="text-xs font-black">KES {p.price.toLocaleString()}</span>
+                      {p.originalPrice && <span className="text-[9px] text-muted-foreground line-through ml-1.5">KES {p.originalPrice.toLocaleString()}</span>}
+                    </div>
+                    <div className="flex gap-1 pt-0.5">
+                      <Button onClick={() => addToCart(p)}
+                        className={`flex-1 h-7 text-[10px] font-semibold glow-button min-w-0 ${p.preorder ? "bg-purple-600 hover:bg-purple-700 text-white" : "bg-primary text-primary-foreground"}`}>
+                        <ShoppingCart className="w-2.5 h-2.5 mr-1 shrink-0" /><span className="truncate">{p.preorder ? "Pre-Order" : "Add to Cart"}</span>
+                      </Button>
+                      <Link to={`/products/${p.id}`}
+                        className="h-7 px-2 shrink-0 rounded-md bg-muted border border-border flex items-center justify-center text-[10px] font-semibold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
+                        View
+                      </Link>
                     </div>
                   </div>
                 </motion.div>
@@ -306,39 +235,12 @@ export default function Products() {
           <motion.button
             initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed bottom-6 right-6 z-40 w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center glow-button"
+            className="fixed bottom-24 right-4 z-40 w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center glow-button"
           >
             <ArrowUp className="w-4 h-4" />
           </motion.button>
         )}
       </AnimatePresence>
-
-      <AnimatePresence>
-        {compareList.length > 0 && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-card border border-border rounded-2xl shadow-2xl px-5 py-3 flex items-center gap-4">
-            <GitCompare className="w-4 h-4 text-primary shrink-0" />
-            <div className="flex items-center gap-2">
-              {compareList.map(p => (
-                <div key={p.id} className="flex items-center gap-1.5 bg-muted rounded-lg px-2 py-1">
-                  <img src={p.image} alt={p.name} className="w-6 h-6 rounded object-cover" />
-                  <span className="text-xs font-semibold max-w-[80px] truncate">{p.name}</span>
-                  <button onClick={() => toggleCompare(p)}><X className="w-3 h-3 text-muted-foreground hover:text-foreground" /></button>
-                </div>
-              ))}
-              {compareList.length === 1 && <span className="text-xs text-muted-foreground">Pick 1 more</span>}
-            </div>
-            {compareList.length === 2 && (
-              <Button size="sm" className="h-8 text-xs font-bold" onClick={() => setShowCompare(true)}>Compare</Button>
-            )}
-            <button onClick={() => setCompareList([])} className="text-xs text-muted-foreground hover:text-foreground">Clear</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {showCompare && compareList.length === 2 && (
-        <CompareModal products={compareList} onClose={() => setShowCompare(false)} />
-      )}
     </div>
   );
 }

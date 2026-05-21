@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, Loader2, Phone } from "lucide-react";
+import { X, Check, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/context/CartContext";
@@ -20,39 +20,30 @@ export default function PreOrderReserveModal({ product, onClose }: Props) {
   const { content } = useAdmin();
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
-  const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
-  const handleReserve = async (e: React.FormEvent) => {
+    const handleReserve = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone.trim()) return;
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
 
-    // Add to cart
-    addItem({ id: product.id, name: product.name, price: product.price, image: product.image, category: product.category, isPreorder: true });
+    // Open WhatsApp immediately (synchronous — avoids popup blocker)
+    const msg = `Hi! I'd like to pre-order *${product.name}* — KES ${product.price.toLocaleString()}.
 
-    // Notify admin
-    notifyAdmin({
-      type: "preorder",
-      productName: product.name,
-      productImage: product.image,
-      customerName: name || undefined,
-      customerPhone: phone,
-      price: product.price,
-    });
+Name: ${name || "Customer"}
+Phone: ${phone}
 
-    // Open WhatsApp with confirmation message
-    const msg = `Hi! I'd like to pre-order *${product.name}* — KES ${product.price.toLocaleString()}.\n\nName: ${name || "Customer"}\nPhone: ${phone}\n\nPlease confirm my reservation and notify me when it ships. 🙏`;
+Please confirm my reservation and notify me when it ships. 🙏`;
     window.open(`https://wa.me/${content.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
 
-    setLoading(false);
+    addItem({ id: product.id, name: product.name, price: product.price, image: product.image, category: product.category, isPreorder: true });
+    notifyAdmin({ type: "preorder", productName: product.name, productImage: product.image, customerName: name || undefined, customerPhone: phone, price: product.price });
+
     setDone(true);
     toast({ title: "Pre-order reserved! 🎉", description: `We'll notify ${phone} when ${product.name} ships.` });
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={onClose}>
       <motion.div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
         initial={{ opacity: 0, scale: 0.95, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
         onClick={(e) => e.stopPropagation()}>
@@ -96,8 +87,8 @@ export default function PreOrderReserveModal({ product, onClose }: Props) {
                   <Input placeholder="e.g. 0712 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} required className="bg-muted border-0" />
                   <p className="text-[10px] text-muted-foreground mt-1">You'll receive a WhatsApp confirmation and shipping notification on this number.</p>
                 </div>
-                <Button type="submit" disabled={loading || !phone.trim()} className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold h-11">
-                  {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Reserving...</> : "Confirm Reservation via WhatsApp"}
+                <Button type="submit" disabled={!phone.trim()} className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold h-11">
+                  "Confirm Reservation via WhatsApp"
                 </Button>
               </form>
             </motion.div>

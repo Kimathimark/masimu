@@ -1,32 +1,36 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Search, User, LogOut, ChevronDown, Menu, X, Heart, Package } from "lucide-react";
+import { ShoppingCart, Search, User, LogOut, ChevronDown, Menu, X, Heart, Package, GitCompare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useAdmin } from "@/context/AdminContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { useCompare } from "@/context/CompareContext";
 
-const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Shop", href: "/products" },
-  { label: "Pre-Orders", href: "/preorders" },
-  { label: "Deals", href: "/deals" },
-];
 
 export default function Navbar() {
   const { getItemCount } = useCart();
   const { user, logout, setShowAuthModal } = useAuth();
   const { content } = useAdmin();
   const { count: wishlistCount } = useWishlist();
+  const { compareList } = useCompare();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const cartCount = getItemCount();
+
+  const navLinks = content.navLinks?.length ? content.navLinks : [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
+    { label: "Ex-Used", href: "/ex-used", badge: "♻" },
+    { label: "Pre-Orders", href: "/preorders" },
+    { label: "Deals", href: "/deals" },
+  ];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +44,7 @@ export default function Navbar() {
   return (
     <>
       {/* Promo ticker */}
-      <div className="bg-primary text-primary-foreground text-xs py-1.5 overflow-hidden font-medium">
+      <div className="bg-primary text-primary-foreground text-xs py-1.5 overflow-hidden font-medium w-full">
         <div className="flex ticker-track whitespace-nowrap">
           {[...Array(2)].map((_, i) => (
             <span key={i} className="flex items-center gap-10 px-4">
@@ -52,7 +56,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
@@ -65,13 +69,17 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map(({ label, href }) => (
+            {navLinks.map(({ label, href, badge }) => (
               <Link key={href} to={href}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                className={`relative px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
                   location.pathname === href ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 {label}
+                {badge && <span className="text-[10px]">{badge}</span>}
+                {href === "/ex-used" && location.pathname !== href && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                )}
               </Link>
             ))}
           </nav>
@@ -89,6 +97,17 @@ export default function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-1">
+            {/* Compare */}
+            {compareList.length > 0 && (
+              <div className="relative p-2 hover:bg-muted rounded-lg transition-colors">
+                <GitCompare className="w-5 h-5 text-primary" />
+                <motion.span key={compareList.length} initial={{ scale: 1.5 }} animate={{ scale: 1 }}
+                  className="absolute top-0.5 right-0.5 w-4 h-4 bg-primary text-primary-foreground text-[9px] rounded-full flex items-center justify-center font-bold">
+                  {compareList.length}
+                </motion.span>
+              </div>
+            )}
+
             {/* Wishlist */}
             <Link to="/wishlist" className="relative p-2 hover:bg-muted rounded-lg transition-colors">
               <Heart className="w-5 h-5 text-muted-foreground" />
@@ -173,12 +192,13 @@ export default function Navbar() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </form>
-                {navLinks.map(({ label, href }) => (
+                {navLinks.map(({ label, href, badge }) => (
                   <Link key={href} to={href} onClick={() => setMobileOpen(false)}
-                    className={`block px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       location.pathname === href ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     }`}>
                     {label}
+                    {badge && <span className="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-full font-bold">{badge} Ex-Used</span>}
                   </Link>
                 ))}
                 {!user && (

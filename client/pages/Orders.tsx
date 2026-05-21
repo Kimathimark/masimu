@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useOrderHistory } from "@/context/OrderHistoryContext";
 import { useAuth } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
+import { useAdmin } from "@/context/AdminContext";
 
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
@@ -12,6 +13,7 @@ const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transi
 export default function Orders() {
   const { orders } = useOrderHistory();
   const { user, setShowAuthModal } = useAuth();
+  const { content } = useAdmin();
 
   if (!user) {
     return (
@@ -40,7 +42,7 @@ export default function Orders() {
             <Package className="w-4.5 h-4.5 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-black">Order History</h1>
+            <h1 className="text-2xl font-black">{content.ordersTitle || "Order History"}</h1>
             <p className="text-xs text-muted-foreground">{orders.length} order{orders.length !== 1 ? "s" : ""}</p>
           </div>
         </div>
@@ -50,8 +52,8 @@ export default function Orders() {
             <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
               <ShoppingBag className="w-9 h-9 text-primary" />
             </div>
-            <h2 className="text-xl font-bold mb-2">No orders yet</h2>
-            <p className="text-muted-foreground text-sm mb-6">Your completed orders will appear here.</p>
+            <h2 className="text-xl font-bold mb-2">{content.ordersEmptyTitle || "No orders yet"}</h2>
+            <p className="text-muted-foreground text-sm mb-6">{content.ordersEmptyText || "Your completed orders will appear here."}</p>
             <Link to="/products">
               <Button className="bg-primary text-primary-foreground glow-button">Start Shopping</Button>
             </Link>

@@ -35,7 +35,7 @@ export default function Wishlist() {
             <Heart className="w-4.5 h-4.5 text-red-400 fill-red-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-black">Wishlist</h1>
+            <h1 className="text-2xl font-black">{content.wishlistTitle || "Wishlist"}</h1>
             <p className="text-xs text-muted-foreground">{items.length} saved item{items.length !== 1 ? "s" : ""}</p>
           </div>
         </div>
@@ -45,19 +45,19 @@ export default function Wishlist() {
             <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-5">
               <Heart className="w-9 h-9 text-red-400" />
             </div>
-            <h2 className="text-xl font-bold mb-2">Nothing saved yet</h2>
-            <p className="text-muted-foreground text-sm mb-6">Tap the heart icon on any product to save it here.</p>
+            <h2 className="text-xl font-bold mb-2">{content.wishlistEmptyTitle || "Nothing saved yet"}</h2>
+            <p className="text-muted-foreground text-sm mb-6">{content.wishlistEmptyText || "Tap the heart icon on any product to save it here."}</p>
             <Link to="/products">
               <Button className="bg-primary text-primary-foreground glow-button">Browse Products</Button>
             </Link>
           </motion.div>
         ) : (
-          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          <motion.div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3"
             variants={stagger} initial="hidden" animate="show">
             {items.map((item) => (
               <motion.div key={item.id} variants={fadeUp}
                 className="bg-card border border-border rounded-2xl overflow-hidden group">
-                <Link to={`/products/${item.id}`} className="block relative h-44 overflow-hidden bg-muted">
+                <Link to={`/products/${item.id}`} className="block relative h-36 overflow-hidden bg-muted">
                   <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 </Link>
                 <div className="p-3 space-y-2">

@@ -108,6 +108,9 @@ importers:
       '@react-three/fiber':
         specifier: ^8.18.0
         version: 8.18.0(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.176.0)
+      '@rollup/rollup-linux-x64-gnu':
+        specifier: ^4.60.2
+        version: 4.60.2
       '@swc/core':
         specifier: ^1.13.3
         version: 1.13.3
@@ -1241,6 +1244,11 @@ packages:
 
   '@rollup/rollup-linux-x64-gnu@4.46.2':
     resolution: {integrity: sha512-Jj5a9RUoe5ra+MEyERkDKLwTXVu6s3aACP51nkfnK9wJTraCC8IMe3snOfALkrjTYd2G1ViE1hICj0fZ7ALBPA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@rollup/rollup-linux-x64-gnu@4.60.2':
+    resolution: {integrity: sha512-UQjrkIdWrKI626Du8lCQ6MJp/6V1LAo2bOK9OTu4mSn8GGXIkPXk/Vsp4bLHCd9Z9Iz2OTEaokUE90VweJgIYQ==}
     cpu: [x64]
     os: [linux]
 
@@ -3890,6 +3898,8 @@ snapshots:
 
   '@rollup/rollup-linux-x64-gnu@4.46.2':
     optional: true
+
+  '@rollup/rollup-linux-x64-gnu@4.60.2': {}
 
   '@rollup/rollup-linux-x64-musl@4.46.2':
     optional: true
